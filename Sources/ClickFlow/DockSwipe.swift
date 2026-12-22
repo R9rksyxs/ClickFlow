@@ -49,7 +49,7 @@ final class DockSwipe {
         let flick = velocity * progress > 0 && abs(velocity) > 0.8
         let farEnough = abs(progress) > 0.35 && velocity * progress >= 0
         if flick || farEnough {
-            let speed = max(abs(velocity), 3) * (progress < 0 ? -1 : 1)
+            let speed = min(max(abs(velocity), 3), 100) * (progress < 0 ? -1 : 1)
             post(.ended, progress: progress, velocity: speed)
         } else {
             post(.cancelled, progress: progress, velocity: 0)
@@ -73,6 +73,10 @@ final class DockSwipe {
         setDouble(129, velocity)
         setDouble(130, velocity)
         guard iss_requires_event_augmentation() else { return event }
+        // macOS 27 expects the extra fields a real trackpad swipe carries.
+        setDouble(125, 0.1)
+        setDouble(138, 3.0)
+        setDouble(169, Double(mach_absolute_time()))
         return iss_augment_dock_swipe_event(event)?.takeRetainedValue()
     }
 

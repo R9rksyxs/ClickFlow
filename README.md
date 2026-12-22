@@ -4,6 +4,8 @@ Tu ratón en el Mac, con la soltura de un trackpad. App de barra de menús para 
 
 **[Descargar la última versión](../../releases/latest)** · [Cómo instalar](docs/INSTALAR.md)
 
+![Ajustes de botones](docs/screenshots/buttons.png)
+
 ## Qué hace
 
 | Problema del ratón en Mac | Solución en ClickFlow |
