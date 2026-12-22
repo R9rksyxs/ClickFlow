@@ -58,20 +58,20 @@ final class DockSwipe {
 
     static func makeEvent(phase: Int64, motion: Int64, progress: Double, velocity: Double) -> CGEvent? {
         guard let event = CGEvent(source: nil) else { return nil }
-        func set(_ field: UInt32, _ value: Int64) {
+        func setInt(_ field: UInt32, _ value: Int64) {
             if let f = CGEventField(rawValue: field) { event.setIntegerValueField(f, value: value) }
         }
-        func set(_ field: UInt32, _ value: Double) {
+        func setDouble(_ field: UInt32, _ value: Double) {
             if let f = CGEventField(rawValue: field) { event.setDoubleValueField(f, value: value) }
         }
-        set(55, Int64(30))          // DockControl event
-        set(110, Int64(23))         // HID DockSwipe
-        set(132, phase)
-        set(134, phase)
-        set(123, motion)            // 1 horizontal, 2 vertical
-        set(124, progress)
-        set(129, velocity)
-        set(130, velocity)
+        setInt(55, Int64(30))          // DockControl event
+        setInt(110, Int64(23))         // HID DockSwipe
+        setInt(132, phase)
+        setInt(134, phase)
+        setInt(123, motion)            // 1 horizontal, 2 vertical
+        setDouble(124, progress)
+        setDouble(129, velocity)
+        setDouble(130, velocity)
         guard iss_requires_event_augmentation() else { return event }
         return iss_augment_dock_swipe_event(event)?.takeRetainedValue()
     }

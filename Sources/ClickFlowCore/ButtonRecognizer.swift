@@ -36,6 +36,9 @@ public struct ButtonRecognizer {
         self.threshold = threshold
     }
 
+    /// Released once and waiting to see whether a second click follows.
+    public var isWaiting: Bool { state == .waitingSecond }
+
     public var isDown: Bool {
         state == .pressed || state == .dragging || state == .secondPressed || state == .finished
     }

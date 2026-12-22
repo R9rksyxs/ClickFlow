@@ -5,6 +5,7 @@ import Combine
 import SwiftUI
 
 @main
+@MainActor
 enum Main {
     static func main() {
         let arguments = CommandLine.arguments
@@ -44,7 +45,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         store.trusted = AXIsProcessTrustedWithOptions(options)
         checkPermission()
         // Also stops the tap if the permission is revoked, so the mouse can never get stuck.
-        let timer = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in self?.checkPermission() }
+        let timer = Timer(timeInterval: 1.5, target: self, selector: #selector(checkPermission),
+                          userInfo: nil, repeats: true)
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
 
@@ -62,7 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         engine.stop()
     }
 
-    private func checkPermission() {
+    @objc private func checkPermission() {
         let trusted = AXIsProcessTrusted()
         if store.trusted != trusted { store.trusted = trusted }
         if trusted && !engine.isRunning {

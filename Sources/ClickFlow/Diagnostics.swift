@@ -3,6 +3,7 @@ import ClickFlowCore
 import SwiftUI
 
 /// Command line checks used by the build pipeline.
+@MainActor
 enum Diagnostics {
     static func selfTest() -> Int32 {
         var failures = 0
@@ -23,7 +24,7 @@ enum Diagnostics {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let store = SettingsStore(persist: false)
         store.trusted = true
-        for section in Section.allCases {
+        for section in Pane.allCases {
             let view = NSHostingView(rootView: RootView(store: store, section: section)
                 .background(Color(nsColor: .windowBackgroundColor)))
             view.frame = NSRect(x: 0, y: 0, width: 820, height: 760)

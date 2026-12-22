@@ -3,7 +3,7 @@ import ClickFlowCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-enum Section: String, CaseIterable, Identifiable {
+enum Pane: String, CaseIterable, Identifiable {
     case buttons, scroll, gestures, apps, general
     var id: String { rawValue }
     var title: String {
@@ -28,7 +28,7 @@ enum Section: String, CaseIterable, Identifiable {
 
 struct RootView: View {
     @ObservedObject var store: SettingsStore
-    @State var section: Section = .buttons
+    @State var section: Pane = .buttons
 
     var body: some View {
         HStack(spacing: 0) {
@@ -37,7 +37,7 @@ struct RootView: View {
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .padding(.horizontal, 10)
                     .padding(.bottom, 12)
-                ForEach(Section.allCases) { item in
+                ForEach(Pane.allCases) { item in
                     Button { section = item } label: {
                         Label(item.title, systemImage: item.icon)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -157,6 +157,7 @@ struct ActionRow: View {
     }
 }
 
+@MainActor
 func chooseApplication() -> URL? {
     let panel = NSOpenPanel()
     panel.allowedContentTypes = [.application]

@@ -93,7 +93,7 @@ final class Engine {
         store.lastButton = number
         guard let config = store.settings.config(forButton: number, bundleID: frontmost) else { return event }
         let session: Session
-        if let existing = sessions[number], !existing.recognizer.isDown {
+        if let existing = sessions[number], existing.recognizer.isWaiting {
             session = existing   // waiting for the second click
         } else {
             let recognizer = ButtonRecognizer(hasDoubleClick: config.doubleClick.kind != .none,
@@ -127,8 +127,7 @@ final class Engine {
     private func wheel(_ event: CGEvent) -> CGEvent? {
         // Continuous events come from trackpads and Magic Mouse: leave them alone.
         guard event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0 else { return event }
-        if let (number, session) = sessions.first(where: { $0.value.recognizer.isDown && $0.value.config.wheel != .normal }) {
-            _ = number
+        if let session = sessions.values.first(where: { $0.recognizer.isDown && $0.config.wheel != .normal }) {
             session.recognizer.consume()
             wheelAction(event, session: session)
             return nil
@@ -193,7 +192,6 @@ final class Engine {
                 swipe.end()
                 if gestures.keepPointer && session.config.drag != .none {
                     CGWarpMouseCursorPosition(session.origin)
-                    CGAssociateMouseAndMouseCursorPosition(1)
                 }
             }
         }
