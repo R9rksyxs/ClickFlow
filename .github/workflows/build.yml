@@ -1,0 +1,58 @@
+name: Build and release
+on:
+  push:
+    branches: [main]
+    paths: ['Sources/**', 'Tests/**', 'scripts/**', 'Package.swift', 'VERSION', '.github/workflows/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test, build and check
+        run: |
+          set -o pipefail
+          {
+            swift --version
+            swift test
+            VERSION="$(cat VERSION)" ./scripts/build.sh
+            dist/ClickFlow.app/Contents/MacOS/ClickFlow --selftest
+            lipo -info dist/ClickFlow.app/Contents/MacOS/ClickFlow
+            hdiutil verify dist/ClickFlow.dmg
+          } 2>&1 | tee build.log
+      - name: Screenshots
+        continue-on-error: true
+        timeout-minutes: 3
+        run: dist/ClickFlow.app/Contents/MacOS/ClickFlow --snapshot docs/screenshots
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(cat VERSION)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/ClickFlow.dmg dist/ClickFlow.zip --clobber
+          else
+            gh release create "$TAG" dist/ClickFlow.dmg dist/ClickFlow.zip \
+              --target "$GITHUB_SHA" --title "ClickFlow $(cat VERSION)" --notes-file docs/INSTALAR.md
+          fi
+      - name: Save screenshots
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          git diff --cached --quiet || { git commit -m "Actualizar capturas [skip ci]"; git pull --rebase; git push; }
+      - name: Report failure
+        if: failure()
+        run: |
+          cp build.log /tmp/build.log || echo "sin log" > /tmp/build.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-log
+          git rm -rfq .
+          cp /tmp/build.log build.log
+          git add build.log
+          git commit -qm "Log del build fallido"
+          git push -f origin ci-log
